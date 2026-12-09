@@ -1,5 +1,4 @@
 import csv
-import sys
 from pathlib import Path
 
 
@@ -24,8 +23,12 @@ def load_data():
     """
     Load data from CSV files into memory.
     """
+    names.clear()
+    people.clear()
+    movies.clear()
+
     # Load people
-    with open(f"{people_file}", encoding="utf-8") as f:
+    with open(people_file, encoding="utf-8") as f:
         reader = csv.DictReader(f)
         for row in reader:
             people[row["id"]] = {
@@ -39,7 +42,7 @@ def load_data():
                 names[row["name"].lower()].add(row["id"])
 
     # Load movies
-    with open(f"{movies_file}", encoding="utf-8") as f:
+    with open(movies_file, encoding="utf-8") as f:
         reader = csv.DictReader(f)
         for row in reader:
             movies[row["id"]] = {
@@ -49,15 +52,17 @@ def load_data():
             }
 
     # Load stars
-    with open(f"{stars_file}", encoding="utf-8") as f:
+    with open(stars_file, encoding="utf-8") as f:
         reader = csv.DictReader(f)
         for row in reader:
-            try:
+            
+            person_id=row["person_id"]
+            movie_id=row["movie_id"]
+
+            if person_id in people and movie_id in movies:
                 people[row["person_id"]]["movies"].add(row["movie_id"])
                 movies[row["movie_id"]]["stars"].add(row["person_id"])
-            except KeyError:
-                pass
-
+   
 def person_id_for_name(name):
     """
     Returns the IMDB id for a person's name,
@@ -118,12 +123,3 @@ def build_graph():
     return graph
 
 
-def main():
-    print(BASE_DIR)
-    print(people_file)
-    print(movies_file)
-    print(stars_file)
-    load_data()
-
-if __name__ =="__main__":
-    main()
