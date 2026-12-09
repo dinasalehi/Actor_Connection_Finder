@@ -2,11 +2,11 @@
 
 ### An Extended Version of CS50 AI's Degrees Project
 
-A Python-based graph search project that finds connections between actors based on movies they have appeared in together.
+A Python-based graph search project that finds connections between actors based on movies they have appeared in together, with a Django web interface for exploring the results.
 
 This project is an extended version of the **Degrees** project from [CS50's Introduction to Artificial Intelligence with Python](https://cs50.harvard.edu/ai/).
 
-The original project uses graph theory and Breadth-First Search (BFS) to find the shortest path between two actors. This extended version introduces additional graph algorithms, landmark-based distance calculations, and heuristic search strategies.
+The original project uses graph theory and Breadth-First Search (BFS) to find the shortest path between two actors. This extended version introduces additional graph algorithms, landmark-based distance calculations, heuristic search strategies, and a web page where you can pick two actors and compare the algorithms.
 
 ---
 
@@ -33,6 +33,20 @@ In the graph below, Actor A and Actor D are connected through two different path
 
 BFS returns Path 2, since it is the shortest path.
 
+## Web Interface
+
+The project includes a web page built with **Django**. Choose a first and a second actor, pick a search algorithm (BFS, A*, or Greedy), and the page shows the chain of movies that connects them as a timeline, together with the number of steps and the search time.
+
+<p align="center">
+  <img src="docs/images/web-interface.png" alt="Web interface showing a connection between two actors" width="800">
+</p>
+
+How it works:
+
+- The Django view loads the dataset, builds the graph, and calculates landmark distances once, when the server starts.
+- The page loads the actor list from `/api/actors` and requests a path from `/api/path`.
+- The search algorithms in `search.py` are reused as they are; the web layer only calls them.
+
 ## Features
 
 - Build an undirected actor collaboration graph.
@@ -43,6 +57,8 @@ BFS returns Path 2, since it is the shortest path.
 - Estimate distances between actors using a landmark-based heuristic.
 - Find actor connections using Greedy Best-First Search.
 - Implement A* Search as an additional pathfinding strategy.
+- Explore connections in a Django web interface, with a choice of algorithm.
+- Test the core modules with pytest.
 
 ## Algorithms
 
@@ -105,6 +121,17 @@ The project includes A* as another approach to solving the actor connection prob
 ```text
 Actor-Connection-Finder/
 │
+├── manage.py                 # Django entry point
+├── config/                   # Django project settings and root URLs
+│   ├── settings.py
+│   └── urls.py
+├── finder/                   # Django app (web interface)
+│   ├── views.py
+│   ├── urls.py
+│   └── templates/
+│       └── finder/
+│           └── index.html
+│
 ├── main.py
 ├── graph.py
 ├── landmarks.py
@@ -117,9 +144,13 @@ Actor-Connection-Finder/
 │
 ├── docs/
 │   └── images/
-│       └── diagram.png
+│       ├── diagram.png
+│       └── web-interface.png
 │
 ├── tests/
+│   ├── test_graph.py
+│   ├── test_landmarks.py
+│   └── test_search.py
 │
 ├── README.md
 └── .gitignore
@@ -145,6 +176,9 @@ Two dataset versions are supported:
 ## Technologies
 
 - Python 3
+- Django
+- HTML, CSS, and JavaScript
+- pytest
 - Graph Theory
 - Breadth-First Search
 - A* Search
@@ -162,6 +196,14 @@ git clone YOUR_REPOSITORY_URL
 cd Actor-Connection-Finder
 ```
 
+Install the dependencies:
+
+```bash
+pip install django pytest
+```
+
+### Command line
+
 Run the program with the small dataset:
 
 ```bash
@@ -174,11 +216,31 @@ Run the program with the large dataset (after downloading it, see the note above
 python main.py data/large
 ```
 
+### Web interface
+
+Start the Django development server:
+
+```bash
+python manage.py runserver
+```
+
+Then open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.
+
+The web interface reads the dataset set in `DATA_DIR` inside `graph.py` (`data/small` by default). With the large dataset, the actor list becomes very long, so the small dataset is recommended for the web page.
+
+### Tests
+
+Run the tests from the project root:
+
+```bash
+python -m pytest
+```
+
 ## Project Goals
 
 The main goal of this project is to explore different graph search strategies and investigate how landmark-based heuristics can guide search algorithms in large actor collaboration networks.
 
-It also provides an opportunity to compare uninformed search (BFS) with informed search strategies (A* and Greedy Best-First Search).
+It also provides an opportunity to compare uninformed search (BFS) with informed search strategies (A* and Greedy Best-First Search), both from the command line and through the web interface.
 
 ## Acknowledgments
 
