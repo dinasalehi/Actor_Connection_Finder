@@ -60,8 +60,8 @@ def load_data():
             movie_id=row["movie_id"]
 
             if person_id in people and movie_id in movies:
-                people[row["person_id"]]["movies"].add(row["movie_id"])
-                movies[row["movie_id"]]["stars"].add(row["person_id"])
+                people[person_id]["movies"].add(movie_id)
+                movies[movie_id]["stars"].add(person_id)
    
 def person_id_for_name(name):
     """
@@ -114,12 +114,8 @@ def build_graph():
     
     for name, person_ids in names.items():
 
-        for person_id in person_ids:
-            graph[person_id]=set()
-
-            for movie_id, neighbor_id in neighbors_for_person(person_id):
-                graph[person_id].add(neighbor_id)
+        for person_id in people:
+            graph[person_id]={n for _,n in neighbors_for_person(person_id)}
 
     return graph
-
 
