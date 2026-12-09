@@ -30,6 +30,8 @@ def Bfs_Algorithm(source, target):
 
     If no possible path, returns None.
     """
+    if source == target:
+        return []
 
     start=Node(source,None,None)
     frontier=QueueFrontier()
