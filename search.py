@@ -76,7 +76,7 @@ def Greedy_Search_Algorithm(source,target,landmark_distance):
  
 
     while frontier:
-        priority,counter,node=heapq.heappop(frontier)
+        _,_,node=heapq.heappop(frontier)
         explored_set.add(node.state)
         if node.state == target:
             path=[]
@@ -112,7 +112,7 @@ def A_Star_Algorithm(source,target,landmark_distance):
 
 
     while frontier:
-        priority,counter,node=heapq.heappop(frontier)
+        _,_,node=heapq.heappop(frontier)
         explored_set.add(node.state)
         if node.state == target:
             path=[]
